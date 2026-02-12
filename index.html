@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Princess</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Quicksand:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-red: #d00000;
+            --soft-pink: #ffccd5;
+            --letter-pink: #fff0f3;
+            --deep-red: #8e0000;
+            --text-color: #590d22;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #ffafbd 0%, #ffc3a0 100%);
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+        }
+
+        .hearts-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            cursor: pointer;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 320px;
+            height: 200px;
+            background-color: var(--soft-pink);
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            z-index: 5;
+            transition: transform 0.8s ease;
+        }
+
+        .container.open .envelope-wrapper {
+            transform: translateY(100px); /* Moves envelope down to clear the center */
+        }
+
+        .envelope-to {
+            position: absolute;
+            top: 60%;
+            width: 100%;
+            text-align: center;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.2rem;
+            color: var(--deep-red);
+            z-index: 10;
+            font-weight: bold;
+            transition: opacity 0.4s;
+            padding: 0 10px;
+            box-sizing: border-box;
+        }
+
+        .envelope-from {
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.1rem;
+            color: var(--deep-red);
+            z-index: 10;
+            font-weight: bold;
+            transition: opacity 0.4s;
+        }
+
+        .container.open .envelope-to, 
+        .container.open .envelope-from { opacity: 0; }
+
+        /* The Letter - Now Centralized */
+        .letter {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0); /* Start from center and tiny */
+            width: 90vw;
+            max-width: 450px;
+            height: 70vh;
+            background: var(--letter-pink);
+            padding: 40px 25px;
+            box-sizing: border-box;
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 20;
+            overflow-y: auto;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            visibility: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .container.open .letter {
+            visibility: visible;
+            transform: translate(-50%, -60%); /* Perfectly centered vertically */
+            scale: 1;
+        }
+
+        .letter-content {
+            text-align: left;
+            color: var(--text-color);
+            font-size: 1.05rem;
+            line-height: 1.8;
+            opacity: 0;
+            transition: opacity 0.5s ease 0.4s;
+        }
+
+        .container.open .letter-content { opacity: 1; }
+
+        .recipient-header {
+            font-family: 'Dancing Script', cursive;
+            color: var(--deep-red);
+            font-size: 1.4rem;
+            text-align: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--soft-pink);
+            padding-bottom: 5px;
+        }
+
+        .letter-content h2 {
+            font-family: 'Dancing Script', cursive;
+            color: var(--deep-red);
+            font-size: 2.2rem;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        .counter-box {
+            background: #ffb3c1;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 25px 0;
+            text-align: center;
+            font-weight: bold;
+            color: white;
+            border: 1px dashed var(--deep-red);
+            line-height: 1.4;
+        }
+
+        .signature {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            text-align: right;
+            margin-top: 30px;
+            color: var(--deep-red);
+        }
+
+        .envelope-wrapper::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            z-index: 6;
+            border-top: 110px solid #ff8fa3;
+            border-left: 160px solid transparent;
+            border-right: 160px solid transparent;
+            transform-origin: top;
+            transition: transform 0.6s 0.2s;
+        }
+
+        .envelope-wrapper::after {
+            content: "";
+            position: absolute;
+            z-index: 5;
+            bottom: 0;
+            width: 0;
+            height: 0;
+            border-bottom: 100px solid var(--soft-pink);
+            border-left: 160px solid transparent;
+            border-right: 160px solid transparent;
+        }
+
+        .container.open .envelope-wrapper::before { transform: rotateX(180deg); }
+
+        .heart {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 40px; height: 40px;
+            background: var(--primary-red);
+            transform: translate(-50%, -50%) rotate(45deg);
+            z-index: 10;
+            transition: transform 0.3s, opacity 0.3s;
+        }
+        .heart::before, .heart::after {
+            content: ""; width: 40px; height: 40px;
+            background: var(--primary-red);
+            border-radius: 50%; position: absolute;
+        }
+        .heart::before { top: -20px; left: 0; }
+        .heart::after { left: -20px; top: 0; }
+
+        .container.open .heart { opacity: 0; }
+
+        .instruction {
+            margin-top: 30px;
+            text-align: center;
+            color: white;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+
+        .container.open .instruction { opacity: 0; }
+
+        .close-btn {
+            display: none;
+            position: fixed;
+            bottom: 30px;
+            background: white;
+            color: var(--deep-red);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .container.open .close-btn { display: block; }
+
+        #music-control {
+            position: fixed;
+            bottom: 30px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hearts-container" id="heart-bg"></div>
+
+    <audio id="valentines-song" loop>
+        <source src="https://archive.org/download/mariah-carey-we-belong-together-lyrics/Mariah%20Carey%20-%20We%20Belong%20Together%20%5BLyrics%5D.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="music-control" onclick="toggleMusic()">🎵</div>
+
+    <div class="container" id="envelope">
+        <div class="envelope-wrapper">
+            <div class="envelope-to">To: Mrs Kittara Kimone Rampual Singh</div>
+            <div class="envelope-from">From: Vishay</div>
+            <div class="heart"></div>
+        </div>
+
+        <div class="letter" id="letter-container">
+            <div class="letter-content">
+                <div class="recipient-header">To: Mrs Kittara Kimone Rampual Singh</div>
+                <h2>Hi baby...</h2>
+                <p>So ik I haven't written you a letter in a really long time. I'm sorry. But as you know I came up with this idea so this letter will always be there no matter what. Ik, we have been going through so much shit and stress and arguments. But that's what every couple goes through, but we are not every couple, we're the best. And I believe it. Ik we still got things to sort out but I'm happy that we are working on it together and we never give up on each other. We said that 2026 is our year and I intend to show you so much love this year. Ik, I owe you presents and love, you'll get it very soon. This is our 4th Valentine's day and I still remember everyone. One of my favorite ones is when I got you roses and I hid it behind me and I walked up to you, and you had no clue that I had them. To see that I made you smile and actually happy gave me butterflies. People wished that our relationship doesn't last. And it almost worked but our hearts are drawn to each other. You are stitched to my soul. So, every lifetime you'll be my princess in every one of them. You trusted me with everything about you. Also one of my favorite memories together is when you got me so many gifts for my birthday. I never told you this but I really loved getting gifts from you, not for the fact that I got something but because it came from someone who loves me so much. I miss that smile you used to give me when I used to come pick you up from your classes and take you to your next and then run back to my class. Although I have so many regrets, YOU was never one of them. If I had to go through high school again in the back of the Multi purpose room staring at you with your hair in a bun i'd do it all in a heartbeat because this heart beats for you. And those memories were the best memories I have in me. They say when you die, your brain replays your life in 6 minutes. And Ik 1000% that you are those 6 minutes. We have been together since you were 13. And all these years I watched you grow into something that im so proud of and proud to call MY PRINCESS. You have completely changed my life from that moment you swore me. Yk when we're old and I start losing my memory. The only thing I want to remember is you. All the love and support you gave me. We had to find out the hard way that life is fucked but as long as it is fucked with you.</p>
+
+                <div class="counter-box">
+                    Relationship Counter:<br>
+                    4 years, 50 months, 1549 days,<br>
+                    37176 hours, 133833600 seconds
+                </div>
+
+                <p>Thank you so much my princess. Happy Valentines Day. I love you so much. Always and Forever</p>
+                <div class="signature">Vishay Singh &lt;3</div>
+            </div>
+        </div>
+
+        <p class="instruction" id="tap-text">Tap the heart to open</p>
+        <button class="close-btn" onclick="event.stopPropagation(); closeLetter()">Close Letter</button>
+    </div>
+
+    <script>
+        const envelope = document.getElementById('envelope');
+        const tapText = document.getElementById('tap-text');
+        const letter = document.getElementById('letter-container');
+        const song = document.getElementById('valentines-song');
+
+        envelope.addEventListener('click', () => {
+            if(!envelope.classList.contains('open')) {
+                envelope.classList.add('open');
+                letter.scrollTop = 0;
+                song.play().catch(e => console.log("Audio play blocked"));
+            }
+        });
+
+        function closeLetter() {
+            envelope.classList.remove('open');
+        }
+
+        function toggleMusic() {
+            if (song.paused) { song.play(); } else { song.pause(); }
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            const types = ['❤️', '💖', '💝', '🌹'];
+            heart.innerHTML = types[Math.floor(Math.random() * types.length)];
+            heart.style.position = 'absolute';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.top = '-50px';
+            heart.style.fontSize = (Math.random() * 40 + 20) + 'px';
+            heart.style.opacity = Math.random() * 0.5 + 0.5;
+            heart.style.transition = `transform ${Math.random() * 2 + 3}s linear`;
+            document.getElementById('heart-bg').appendChild(heart);
+            setTimeout(() => { heart.style.transform = `translateY(110vh) rotate(${Math.random() * 360}deg)`; }, 100);
+            setTimeout(() => { heart.remove(); }, 5000);
+        }
+        setInterval(createHeart, 150);
+    </script>
+</body>
+</html>
